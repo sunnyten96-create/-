@@ -79,7 +79,7 @@ def parse(dest):
             except Exception:
               quality['invalid']+=1;continue
             try:
-              ym=re.sub(r'[^0-9]','',get(row,'계약년월'));y=int(ym[:4]);m=int(ym[4:6]);d=int(fnum(get(row,'계약일')));price=fnum(get(row,'거래금액'))
+              ym=re.sub(r'[^0-9]','',get(row,'계약년월','계약연월'));y=int(ym[:4]);m=int(ym[4:6]);d=int(fnum(get(row,'계약일')));price=fnum(get(row,'거래금액'))
               cancel=get(row,'해제사유발생일','해제여부','취소일')
               if cancel not in ('','-','N','0','없음'):quality['cancelled']+=1;continue
               if not (2006<=y<=2020 and 1<=m<=12 and 1<=d<=31 and 10<=area<=400 and 0<price and 1950<=built<=y and name and district in ('동구','중구','서구','유성구','대덕구') and dong):raise ValueError()
@@ -94,6 +94,7 @@ def parse(dest):
             k=(district,dong,name,lot,round(area,1),tier,built)
             if m<=9:groups[(y,'signal',k)].append(price)
             if m>=11:groups[(y,'trade',k)].append(price)
+    print('PARSE_QUALITY',dict(quality),flush=True)
     if sum(annual.values())<10000 or len([y for y in annual if annual[y]>1000])<10:raise ValueError('insufficient historical coverage '+str(annual))
     print('DATA',json.dumps({'counts':dict(annual),'districts':dict(bydistrict),'quality':dict(quality)},ensure_ascii=False),flush=True)
     return groups, annual, bydistrict, quality

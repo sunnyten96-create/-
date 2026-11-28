@@ -1,6 +1,6 @@
 """Daejeon retrospective transaction study, historical MOLIT archive (2020-04 snapshot).
 No network except the pinned public archives; no keys. All amounts in KRW 10,000."""
-import csv, json, math, os, re, statistics as st, subprocess, hashlib, urllib.request, urllib.parse, html
+import csv, json, math, os, re, statistics as st, subprocess, hashlib, urllib.request, urllib.parse, html, zipfile, shutil
 from pathlib import Path
 from collections import defaultdict, Counter
 ROOT=Path(__file__).resolve().parent
@@ -23,7 +23,11 @@ def archive():
         if not check(p,n,sha):raise ValueError('archive hash mismatch '+name)
     full=WORK/'merged.zip'; dest=WORK/'extracted';dest.mkdir(exist_ok=True)
     subprocess.run(['zip','-s','0',str(WORK/'아파트 매매.zip'),'--out',str(full)],check=True)
-    subprocess.run(['unzip','-oq',str(full),'-d',str(dest)],check=True)
+    with zipfile.ZipFile(full) as z:
+        for i,entry in enumerate(z.infolist()):
+            if entry.is_dir() or not entry.filename.lower().endswith(('.tsv','.csv','.txt')):continue
+            with z.open(entry) as src, (dest/f'input_{i:04d}.tsv').open('wb') as dst:shutil.copyfileobj(src,dst)
+        print('CRC-verified archive extracted',len(list(dest.iterdir())),flush=True)
     return dest
 def fnum(s):return float(s.strip().replace(',',''))
 def parse(dest):

@@ -1,0 +1,25 @@
+name: Daejeon historical real transaction research
+on:
+  push:
+    branches: [research/daejeon-realty-quant]
+    paths: ['.github/workflows/daejeon-research.yml','daejeon-realty-quant/research.py','daejeon-realty-quant/index.template.html']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  historical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate code and run pinned public data
+        run: |
+          python3 -m py_compile daejeon-realty-quant/research.py
+          python3 -u daejeon-realty-quant/research.py
+      - name: Upload verified research output
+        uses: actions/upload-artifact@v4
+        with:
+          name: daejeon-actual-historical
+          path: daejeon-realty-quant/output/
+          if-no-files-found: error
+          retention-days: 30
